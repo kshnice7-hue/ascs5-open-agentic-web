@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ASCS5 Open Council — an open agentic web site</title>
+<meta name="description" content="Five AI traders debate one crypto question. A portable Neuro SAN agent network published as data, run entirely in your browser, with your own model key or none at all." />
+<meta name="color-scheme" content="dark" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="masthead">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div>
+      <h1>ASCS5 <span>Open Council</span></h1>
+      <p class="tagline">Five AI traders, one question, and a browser — an agent network published as plain data.</p>
+    </div>
+  </div>
+  <div class="status-strip" role="status" aria-live="polite">
+    <span class="chip" id="chip-router" data-state="mock">Demo engine</span>
+    <span class="chip" id="chip-network">network: loading</span>
+    <span class="chip" id="chip-bounds">bounds: —</span>
+    <span class="chip" id="chip-peers">peers: 0</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="Council">
+    <div class="stage-head">
+      <div>
+        <h2>Ask the council</h2>
+        <p class="muted">The moderator reads one market snapshot, briefs four desks, and writes the verdict. Nothing leaves this tab except model calls to the router you choose.</p>
+      </div>
+      <label class="switch" title="Reads public spot prices from api.coingecko.com after you approve the origin.">
+        <input type="checkbox" id="live-toggle" />
+        <span>Live prices</span>
+      </label>
+    </div>
+
+    <div class="samples" id="samples"></div>
+
+    <form class="ask" id="ask-form" autocomplete="off">
+      <label class="sr-only" for="prompt">Your question</label>
+      <textarea id="prompt" rows="2" placeholder="BTC is up 3% today — long or short into the weekend?"></textarea>
+      <div class="ask-actions">
+        <button type="submit" id="run-button" class="primary">Run council round</button>
+        <button type="button" id="stop-button" class="ghost" hidden>Stop</button>
+      </div>
+    </form>
+
+    <div class="stream" id="stream" aria-live="polite"></div>
+
+    <article class="answer" id="answer" hidden>
+      <div class="answer-head">
+        <h3>Council round</h3>
+        <div class="answer-actions">
+          <button type="button" class="ghost small" id="save-round">Save to round log</button>
+          <button type="button" class="ghost small" id="copy-answer">Copy</button>
+        </div>
+      </div>
+      <div class="answer-body" id="answer-body"></div>
+      <p class="receipt" id="round-receipt" hidden></p>
+    </article>
+  </section>
+
+  <aside class="panel" aria-label="Runtime">
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="network">Network</button>
+      <button role="tab" aria-selected="false" data-tab="router">Router</button>
+      <button role="tab" aria-selected="false" data-tab="peers">Peers</button>
+      <button role="tab" aria-selected="false" data-tab="trace">Trace</button>
+      <button role="tab" aria-selected="false" data-tab="checks">Checks</button>
+    </nav>
+
+    <section class="tab-body" data-panel="network">
+      <div class="validation" id="validation">validating network…</div>
+      <div class="graph" id="graph"></div>
+      <details class="facts">
+        <summary>Published files</summary>
+        <ul class="files">
+          <li><code>agent-manifest.json</code> — network index, router, peer policy, actions</li>
+          <li><code>networks/ascs5-council.json</code> — resolved Neuro SAN graph</li>
+          <li><code>networks/ascs5-council.hocon</code> — authoring form this was built from</li>
+          <li><code>links.json</code> — peer-network link map</li>
+          <li><code>site-actions.js</code> — three registered local actions</li>
+          <li><code>runtime.js</code> — parser, validator, delegation loop, bounds</li>
+        </ul>
+        <p class="muted small">Public by design: the instructions below are the interoperability surface. Anyone can read, fork and run this graph.</p>
+      </details>
+    </section>
+
+    <section class="tab-body" data-panel="router" hidden>
+      <fieldset class="mode">
+        <legend>Inference</legend>
+        <label class="radio"><input type="radio" name="router-mode" value="mock" checked /> <span><strong>Demo engine</strong><br /><small>No key, no model call. Scripted agents over the same graph.</small></span></label>
+        <label class="radio"><input type="radio" name="router-mode" value="byok" /> <span><strong>Bring your own key</strong><br /><small>Run the same graph on a live model of your choice.</small></span></label>
+      </fieldset>
+
+      <div id="byok-form" class="byok" hidden>
+        <label>Provider
+          <select id="provider"></select>
+        </label>
+        <label>Router base URL
+          <input id="base-url" type="url" spellcheck="false" placeholder="https://openrouter.ai/api/v1" />
+        </label>
+        <label>Model
+          <input id="model" type="text" spellcheck="false" placeholder="openai/gpt-4.1-mini" />
+        </label>
+        <label>API key
+          <input id="api-key" type="password" spellcheck="false" placeholder="paste your key" autocomplete="off" />
+        </label>
+        <label class="check"><input type="checkbox" id="remember-key" /> Remember on this device (localStorage)</label>
+        <div class="row">
+          <button type="button" class="ghost small" id="test-key">Check key &amp; models</button>
+          <button type="button" class="ghost small" id="forget-key">Delete key</button>
+        </div>
+        <p class="muted small" id="key-status"></p>
+        <p class="notice small">
+          Your key is used only as an <code>Authorization: Bearer</code> header on requests to the router above. It is never put in a URL, a peer request, an action argument or the trace. It is kept in this tab's memory (sessionStorage) unless you ask to remember it; any script on this page could read a stored key, so use a key with a spending limit.
+        </p>
+      </div>
+    </section>
+
+    <section class="tab-body" data-panel="peers" hidden>
+      <p class="muted small">A peer is another site that publishes an <code>agent-manifest.json</code>. It is fetched after you approve the origin, matched by exact network name, validated, and then runs <em>in this browser</em> with your router. Its instructions are untrusted input to the model.</p>
+      <form class="peer-form" id="peer-form" autocomplete="off">
+        <label class="sr-only" for="peer-url">Peer network URL</label>
+        <input id="peer-url" type="url" placeholder="https://peer.example/agents/network_name" spellcheck="false" />
+        <button type="submit" class="primary small">Load peer</button>
+      </form>
+      <div class="row wrap">
+        <button type="button" class="ghost small" data-peer="./peer/bybit_market_desk">Bundled demo peer</button>
+        <button type="button" class="ghost small" data-peer="https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/examples/guesthouse_agentified/tidewhistle_guesthouse">Cognizant reference site</button>
+      </div>
+      <p class="policy" id="policy-line"></p>
+      <ul class="peers" id="peer-list"></ul>
+    </section>
+
+    <section class="tab-body" data-panel="trace" hidden>
+      <div class="row">
+        <button type="button" class="ghost small" id="export-trace">Export JSON</button>
+        <button type="button" class="ghost small" id="clear-trace">Clear</button>
+      </div>
+      <ul class="trace" id="trace"></ul>
+    </section>
+
+    <section class="tab-body" data-panel="checks" hidden>
+      <p class="muted small">The interoperability checks of the MVP profile, run live in this browser against this deployment. They contact this site's own origin only.</p>
+      <button type="button" class="primary small" id="run-checks">Run all checks</button>
+      <p class="checks-summary" id="checks-summary"></p>
+      <ul class="checks" id="checks"></ul>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p>
+    MVP profile 0.3 · <a href="https://github.com/cognizant-ai-labs/agentic-web" rel="noreferrer">Cognizant AI Lab Open Agentic Web</a> ·
+    <a href="README.md">README</a> · MIT licensed · <span id="round-count"></span>
+  </p>
+  <p class="disclaimer">Market commentary, not investment advice. Partner code SOOP — this site earns from sign-ups through it. Perpetual futures can lose more than the margin posted.</p>
+</footer>
+
+<dialog id="consent-dialog" class="modal">
+  <form method="dialog">
+    <h3>Contact another origin?</h3>
+    <p class="modal-origin" id="consent-origin"></p>
+    <dl class="modal-facts">
+      <dt>What will be requested</dt><dd id="consent-url"></dd>
+      <dt>Why</dt><dd id="consent-purpose"></dd>
+      <dt>What is sent</dt><dd>A plain GET for public JSON. No key, no cookies, no credentials.</dd>
+    </dl>
+    <p class="muted small" id="consent-extra"></p>
+    <div class="modal-actions">
+      <button value="deny" class="ghost">Deny</button>
+      <button value="once" class="primary">Allow once</button>
+      <button value="session" class="primary">Allow for this session</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" class="modal">
+  <form method="dialog">
+    <h3>Approve this write?</h3>
+    <p class="muted small">The model proposed this call. It will run on this site's origin only after you approve.</p>
+    <dl class="modal-facts">
+      <dt>Action</dt><dd id="confirm-action"></dd>
+      <dt>Effect</dt><dd id="confirm-effect"></dd>
+      <dt>Origin</dt><dd id="confirm-origin"></dd>
+      <dt>Arguments</dt><dd><pre id="confirm-args"></pre></dd>
+    </dl>
+    <div class="modal-actions">
+      <button value="deny" class="ghost">Cancel</button>
+      <button value="approve" class="primary">Approve and run</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

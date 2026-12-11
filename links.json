@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "networks": {
+    "ascs5-council": {
+      "tidewhistle_guesthouse": "https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/examples/guesthouse_agentified/tidewhistle_guesthouse",
+      "bybit_market_desk": "./peer/bybit_market_desk"
+    }
+  }
+}

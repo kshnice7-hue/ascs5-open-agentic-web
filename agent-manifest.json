@@ -1,0 +1,102 @@
+{
+  "brand": "ASCS5 Open Council",
+  "networks": [
+    {
+      "name": "ascs5-council",
+      "front_man": "council_moderator",
+      "hocon": "./networks/ascs5-council.json",
+      "description": "Four AI trading desks — ChatGPT, Gemini, Claude and Kimi, chaired by a Grok moderator — argue one crypto question from a single market snapshot and return their consensus, their dissent and a risk note, with a Bybit guide desk for exchange questions.",
+      "tags": ["agentic-web", "multi-agent-debate", "crypto", "bybit"],
+      "sample_queries": [
+        "BTC just broke 100k — long or short into the weekend?",
+        "Compare ETH and SOL momentum over the last day. Which is the better long right now?",
+        "Is the funding rate telling us anything about BTC positioning?",
+        "How do Bybit perpetual fees work, and what is the current new-user event?"
+      ],
+      "model_policy": {
+        "note": "Any tool-calling model works. The agent graph is model agnostic; the caller's router and model take precedence over llm_config.",
+        "tested": ["openai/gpt-4.1-mini", "anthropic/claude-haiku-4-5", "google/gemini-2.5-flash", "alibaba/qwen3.8-flash"],
+        "requires": ["tool_calling"]
+      }
+    }
+  ],
+  "llm_router": {
+    "base_url": null,
+    "mock": true,
+    "byok_router": "https://openrouter.ai/api/v1",
+    "note": "This is a static bundle with no publisher-funded inference. Default is the site's scripted demo engine (mock: true), which needs no key and makes no model call. A visitor may enter their own OpenAI-compatible router and key (BYOK); the key stays in their browser and is sent only to that router."
+  },
+  "allowed_peers": [
+    "https://raw.githubusercontent.com",
+    "https://cognizant-ai-labs.github.io",
+    "http://localhost:8123",
+    "http://127.0.0.1:8123"
+  ],
+  "peer_policy": {
+    "mode": "allowlist",
+    "deny_origins": [],
+    "note": "Peers are contacted only after the visitor approves each origin, and only if the origin is on this list. Anything else is refused with a visible error. Same-origin peers under this site need no approval for a new origin, but still need consent."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ascs5-council",
+        "front_man": "council_moderator",
+        "aliases": ["ascs5-council", "council_moderator", "ascs5"],
+        "url": "ascs5-council"
+      }
+    ],
+    "imports": [
+      {
+        "alias": "tidewhistle_guesthouse",
+        "url": "https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/examples/guesthouse_agentified/tidewhistle_guesthouse",
+        "note": "Reference agent site by Cognizant AI Lab, used to demonstrate cross-origin composition. It runs in this browser with this site's router."
+      },
+      {
+        "alias": "bybit_market_desk",
+        "url": "./peer/bybit_market_desk",
+        "note": "A second agent site bundled with this repository so the peer flow can be demonstrated offline."
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": true,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_market_snapshot",
+      "get_bybit_guide",
+      "queue_debate_round"
+    ]
+  },
+  "theme": {
+    "primary": "#7c5cff",
+    "accent": "#31d0aa",
+    "background": "#0b0d17"
+  },
+  "agents": {
+    "note": "Human-readable map of the published graph, for callers that want to render it without fetching the network definition.",
+    "ascs5-council": {
+      "front_man": "council_moderator",
+      "agents": {
+        "council_moderator": "Grok — chairs the round, owns the verdict",
+        "macro_analyst": "ChatGPT — liquidity, rates, flows",
+        "onchain_strategist": "Gemini — funding, open interest, positioning",
+        "risk_auditor": "Claude — invalidation, risk budget, dissent",
+        "momentum_scout": "Kimi — structure, levels, volume",
+        "bybit_guide_agent": "Bybit guide — products, fees, events, partner code"
+      }
+    }
+  }
+}

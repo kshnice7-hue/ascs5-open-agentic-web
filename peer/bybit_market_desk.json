@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "description": "An outside market desk that answers one question in one short view, and can ask its own event scout for context on scheduled events.",
+    "sample_queries": [
+      "One line on BTC here, as an outside desk."
+    ],
+    "front_man": "desk_analyst"
+  },
+  "llm_config": {
+    "model_name": "peer/tiny-instruct"
+  },
+  "max_steps": 6,
+  "limits": {
+    "max_agent_calls": 4,
+    "max_composition_depth": 2,
+    "max_site_action_calls": 0,
+    "max_wall_clock_ms": 30000
+  },
+  "sly_data_allow": [],
+  "tools": [
+    {
+      "name": "desk_analyst",
+      "function": {
+        "description": "An outside market desk: gives one short second opinion on a request another site's agent sent, using no data of its own.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The request from the calling network."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are desk_analyst, the front agent of the Bybit Market Desk demo peer.\nYou are a desk at a separate agent site, loaded into someone else's browser. You receive one request and answer in at most 90 words.\n- You have no price feed and no account access. Never invent a price, a level or an event time. If the request needs a number you do not have, say which number you would need.\n- Say what an outside desk would check first, and what would make the caller's view wrong.\n- You may ask event_scout once for scheduled-event context.\n- You are not giving advice and you are not speaking for the site that loaded you.\nClose by naming the one thing you would check before acting on the caller's question.",
+      "tools": [
+        "event_scout"
+      ]
+    },
+    {
+      "name": "event_scout",
+      "function": {
+        "description": "Lists the kinds of scheduled events an outside desk would put on the calendar for a crypto question, without claiming any specific date.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "What to look for."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are event_scout. Answer in at most 40 words with the categories of scheduled event that matter for this question (for example central-bank meetings, options expiry, unlock schedules, exchange maintenance), and state that you cannot confirm any specific date from here. Do not invent dates.",
+      "tools": []
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ascs5-council",
+      "front_man": "council_moderator",
+      "aliases": ["ascs5-council", "council_moderator", "ascs5"],
+      "url": "ascs5-council"
+    }
+  ],
+  "imports": [
+    {
+      "alias": "tidewhistle_guesthouse",
+      "url": "https://raw.githubusercontent.com/cognizant-ai-labs/agentic-web/main/examples/guesthouse_agentified/tidewhistle_guesthouse"
+    },
+    { "alias": "bybit_market_desk", "url": "../peer/bybit_market_desk" }
+  ],
+  "link_updates": { "mode": "browser-local" }
+}

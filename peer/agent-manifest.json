@@ -1,0 +1,45 @@
+{
+  "brand": "Bybit Market Desk — demo peer",
+  "networks": [
+    {
+      "name": "bybit_market_desk",
+      "front_man": "desk_analyst",
+      "hocon": "./bybit_market_desk.json",
+      "description": "A second agent site bundled with the ASCS5 Open Council repository so the peer-loading flow can be demonstrated offline. It answers as an outside market desk and can ask its own event scout for context.",
+      "tags": ["demo-peer", "agentic-web"],
+      "sample_queries": ["One line on BTC here, as an outside desk."]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://router.example-peer.invalid/v1",
+    "model": "peer/tiny-instruct",
+    "mock": false,
+    "note": "Deliberately different from the caller's router. When this site is loaded as a peer, this value is informational only: the caller's router, model and key take precedence and this origin never receives them."
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This demo peer composes no other site."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "bybit_market_desk",
+        "front_man": "desk_analyst",
+        "aliases": ["bybit_market_desk", "desk_analyst"],
+        "url": "bybit_market_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": false,
+    "browser_mock": false,
+    "direct_byok": false,
+    "note": "Serves public JSON only; it is meant to be loaded by another site's runtime."
+  }
+}

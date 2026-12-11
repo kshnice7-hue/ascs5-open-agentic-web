@@ -1,0 +1,94 @@
+{
+  "url": "http://127.0.0.1:51233/",
+  "when": "2026-12-12T04:16:20",
+  "results": [
+    {
+      "check": "page boot",
+      "ok": true,
+      "detail": "Valid · front council_moderator · 6 agents · 13 edges · no warnings"
+    },
+    {
+      "check": "bounds shown",
+      "ok": true,
+      "detail": "bounds: 9 calls · depth 2 · 60s"
+    },
+    {
+      "check": "council round produced a verdict",
+      "ok": true,
+      "detail": "1305 chars, Council verdict — LONG (62%)"
+    },
+    {
+      "check": "agent activity streamed",
+      "ok": true,
+      "detail": "11 trace lines in the chat"
+    },
+    {
+      "check": "verdict table rendered",
+      "ok": true,
+      "detail": "5 table rows"
+    },
+    {
+      "check": "trace recorded",
+      "ok": true,
+      "detail": "17 trace events"
+    },
+    {
+      "check": "bybit guide desk answers with disclosure",
+      "ok": true,
+      "detail": "Fees (guide sheet 2026-12-09) - Fees are charged per fill and split into maker (resting order) and taker (taki"
+    },
+    {
+      "check": "round saved with a receipt",
+      "ok": true,
+      "detail": "Saved · receipt R-1IK8ZX · 4:16:12 AM · Saved to this site's round log. Nothing was sent to any other site."
+    },
+    {
+      "check": "missing key stops the call",
+      "ok": true,
+      "detail": "No API key is set for this router. Add one in Router settings, or switch to the site demo engine."
+    },
+    {
+      "check": "bundled peer loaded",
+      "ok": true,
+      "detail": "bybit_market_desk http://127.0.0.1:51233 · front desk_analyst · 2 agents Unload"
+    },
+    {
+      "check": "consent names the origin",
+      "ok": true,
+      "detail": "https://raw.githubusercontent.com"
+    },
+    {
+      "check": "cross-origin peer loaded by exact name",
+      "ok": true,
+      "detail": "bybit_market_desk http://127.0.0.1:51233 · front desk_analyst · 2 agents Unload tidewhistle_guesthouse https://raw.githubusercontent.com · front tidewhistle_ass"
+    },
+    {
+      "check": "denied origin refused",
+      "ok": true,
+      "detail": "content.com · front tidewhistle_assistant · 1 agents Unload Blocked by this site's peer policy (allowlist): https://not-allowed.example is not on the allowlist."
+    },
+    {
+      "check": "conformance checks pass",
+      "ok": true,
+      "detail": "9/9 passed in this browser · "
+    },
+    {
+      "check": "no page errors",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "no console errors",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "check": "no failed requests",
+      "ok": true,
+      "detail": "none"
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "failed_requests": []
+}
